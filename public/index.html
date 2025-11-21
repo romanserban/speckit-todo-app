@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Todo App</title>
+    <style>
+      :root {
+        --bg: #0f1824;
+        --card: #142033;
+        --accent: #60e0a8;
+        --accent-strong: #44c48a;
+        --muted: #94a3b8;
+        --text: #e7edf5;
+        --danger: #ff6b6b;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: 'Trebuchet MS', 'Segoe UI', 'Helvetica Neue', sans-serif;
+        background: radial-gradient(circle at 20% 20%, #1e2b42, #0b1320 45%),
+          radial-gradient(circle at 80% 0%, #192744, transparent 50%),
+          var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 16px;
+      }
+      .app {
+        width: min(960px, 100%);
+        background: var(--card);
+        border-radius: 20px;
+        padding: 28px 32px;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      .app header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+      }
+      .title {
+        font-size: 28px;
+        letter-spacing: -0.6px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .pill {
+        background: rgba(96, 224, 168, 0.12);
+        color: var(--accent);
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 13px;
+        border: 1px solid rgba(96, 224, 168, 0.3);
+      }
+      form {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      input[type='text'] {
+        flex: 1;
+        min-width: 240px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.03);
+        color: var(--text);
+        font-size: 15px;
+      }
+      input[type='text']:focus {
+        outline: 2px solid rgba(96, 224, 168, 0.4);
+        border-color: rgba(96, 224, 168, 0.5);
+      }
+      button {
+        cursor: pointer;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: transform 0.08s ease, box-shadow 0.08s ease;
+      }
+      button:active {
+        transform: translateY(1px);
+      }
+      .primary {
+        background: linear-gradient(120deg, var(--accent), var(--accent-strong));
+        color: #0b1320;
+        padding: 12px 18px;
+        box-shadow: 0 8px 20px rgba(96, 224, 168, 0.25);
+      }
+      .list {
+        margin-top: 18px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        overflow: hidden;
+      }
+      .list-item {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        background: rgba(255, 255, 255, 0.01);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      .list-item:last-child {
+        border-bottom: none;
+      }
+      .badge {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--muted);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .text span {
+        font-size: 16px;
+      }
+      .text .meta {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .done .text span {
+        color: var(--muted);
+        text-decoration: line-through;
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+      }
+      .ghost {
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text);
+        padding: 10px 12px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .danger {
+        background: rgba(255, 107, 107, 0.12);
+        color: var(--danger);
+        border: 1px solid rgba(255, 107, 107, 0.3);
+      }
+      .empty {
+        text-align: center;
+        padding: 24px;
+        color: var(--muted);
+      }
+      .status {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 10px;
+      }
+      @media (max-width: 640px) {
+        .list-item {
+          grid-template-columns: auto 1fr;
+        }
+        .actions {
+          grid-column: 1 / -1;
+          justify-content: flex-end;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <div class="title">
+          <span>Todo Console → UI</span>
+          <span class="pill" id="count">0 open</span>
+        </div>
+        <div class="status" id="status">Using local storage file.</div>
+      </header>
+
+      <form id="add-form" autocomplete="off">
+        <input id="todo-input" type="text" placeholder="Add a new task..." />
+        <button class="primary" type="submit">Add</button>
+      </form>
+
+      <div class="list" id="todo-list"></div>
+    </div>
+
+    <script>
+      const listEl = document.getElementById('todo-list');
+      const statusEl = document.getElementById('status');
+      const countEl = document.getElementById('count');
+      const inputEl = document.getElementById('todo-input');
+      const formEl = document.getElementById('add-form');
+
+      async function fetchJson(url, options) {
+        const res = await fetch(url, {
+          headers: { 'Content-Type': 'application/json' },
+          ...options,
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || 'Request failed');
+        }
+        return data;
+      }
+
+      function render(todos) {
+        if (!todos.length) {
+          listEl.innerHTML = '<div class="empty">No todos yet. Add something above.</div>';
+          countEl.textContent = '0 open';
+          return;
+        }
+
+        const openCount = todos.filter((t) => !t.done).length;
+        countEl.textContent = `${openCount} open`;
+
+        listEl.innerHTML = '';
+        todos.forEach((todo) => {
+          const row = document.createElement('div');
+          row.className = `list-item ${todo.done ? 'done' : ''}`;
+
+          const badge = document.createElement('span');
+          badge.className = 'badge';
+          badge.textContent = todo.done ? '✔' : '○';
+
+          const text = document.createElement('div');
+          text.className = 'text';
+          const title = document.createElement('span');
+          title.textContent = todo.text;
+          const meta = document.createElement('span');
+          meta.className = 'meta';
+          meta.textContent = `#${todo.id} • ${todo.done ? 'Done' : 'Active'}`;
+          text.appendChild(title);
+          text.appendChild(meta);
+
+          const actions = document.createElement('div');
+          actions.className = 'actions';
+
+          const toggleBtn = document.createElement('button');
+          toggleBtn.className = 'ghost';
+          toggleBtn.textContent = todo.done ? 'Mark active' : 'Mark done';
+          toggleBtn.onclick = () => toggle(todo.id);
+
+          const deleteBtn = document.createElement('button');
+          deleteBtn.className = 'ghost danger';
+          deleteBtn.textContent = 'Delete';
+          deleteBtn.onclick = () => remove(todo.id);
+
+          actions.append(toggleBtn, deleteBtn);
+          row.append(badge, text, actions);
+          listEl.appendChild(row);
+        });
+      }
+
+      async function load() {
+        statusEl.textContent = 'Loading todos...';
+        try {
+          const data = await fetchJson('/api/todos');
+          render(data.todos);
+          statusEl.textContent = `Data file: ${data.dataFile}`;
+        } catch (err) {
+          statusEl.textContent = err.message;
+          listEl.innerHTML = '<div class="empty">Unable to load todos.</div>';
+        }
+      }
+
+      async function toggle(id) {
+        try {
+          const data = await fetchJson(`/api/todos/${id}/toggle`, { method: 'PATCH' });
+          render(data.todos);
+        } catch (err) {
+          alert(err.message);
+        }
+      }
+
+      async function remove(id) {
+        try {
+          const data = await fetchJson(`/api/todos/${id}`, { method: 'DELETE' });
+          render(data.todos);
+        } catch (err) {
+          alert(err.message);
+        }
+      }
+
+      formEl.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const text = inputEl.value.trim();
+        if (!text) return;
+        try {
+          const data = await fetchJson('/api/todos', {
+            method: 'POST',
+            body: JSON.stringify({ text }),
+          });
+          render(data.todos);
+          inputEl.value = '';
+          inputEl.focus();
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+
+      load();
+    </script>
+  </body>
+</html>

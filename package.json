@@ -1,10 +1,11 @@
 {
   "name": "todo-app",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "src/cli.js",
   "scripts": {
-    "start": "node index.js",
-    "test": "node test.js"
+    "start": "node src/server.js",
+    "cli": "node src/cli.js",
+    "test": "node tests/todo.test.js"
   },
   "keywords": [],
   "author": "",
